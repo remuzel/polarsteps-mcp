@@ -15,25 +15,18 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
 ]
 dependencies = [
-    "mcp>=1.0.0",
-    "pydantic>=2.0.0",
-    "pydantic-settings>=2.0.0",
-    "httpx>=0.24.0",
+    "mcp>=2.3.0,<3",
+    "pydantic>=2.11.7",
     "polarsteps-api @ git+https://github.com/remuzel/polarsteps-api",
-    "ruff>=0.12.0",
-    "black>=25.1.0",
-    "pytest>=8.4.1",
     "rapidfuzz>=3.13.0",
 ]
 
-[tool.uv]
-dev-dependencies = [
+[dependency-groups]
+dev = [
     "pyright>=1.1.389",
-    "ruff>=0.7.3",
-    "pytest>=8.0.0",
-    "black>=23.0.0",
-    "pytest-asyncio>=1.0.0",
+    "pytest>=8.4.1",
     "pytest-cov>=6.2.1",
+    "ruff>=0.12.0",
 ]
 
 [project.scripts]
@@ -48,10 +41,6 @@ testpaths = ["tests"]
 python_files = "test_*.py"
 python_classes = "Test*"
 python_functions = "test_*"
-
-[tool.black]
-line-length = 88
-target-version = ['py310']
 
 [tool.ruff]
 target-version = "py310"
@@ -73,7 +62,6 @@ line-ending = "auto"
 source = ["src"]
 branch = true
 omit = [
-    "src/polarsteps_mcp/server.py",
     "*/__init__.py",
     "*/__main__.py",
     "*/tests/*",

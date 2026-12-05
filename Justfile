@@ -13,25 +13,25 @@ setup:
 # Lint code
 lint:
     @echo "🔍 Linting code..."
-    .venv/bin/ruff check --fix --unsafe-fixes src tests
-    .venv/bin/ruff format
+    uv run ruff check --fix --unsafe-fixes src tests
+    uv run ruff format
     @echo "✅ Lint complete!"
 
 # Run tests
 test:
     @echo "🧪 Running tests..."
-    .venv/bin/pytest tests/ -v --cov=src/polarsteps_mcp --cov-report=term-missing --cov-report=html
+    uv run pytest tests/ -v --cov=src/polarsteps_mcp --cov-report=term-missing --cov-report=html
     @echo "✅ Tests complete!"
 
 # Test MCP server with inspector
 test-mcp:
     @echo "🔍 Testing MCP server with inspector..."
-    npx @modelcontextprotocol/inspector .venv/bin/polarsteps-mcp
+    npx @modelcontextprotocol/inspector uv run polarsteps-mcp
 
 # Run the MCP server directly
 run:
     @echo "🚀 Running MCP server..."
-    .venv/bin/polarsteps-mcp
+    uv run polarsteps-mcp
 
 # Clean up generated files
 clean:

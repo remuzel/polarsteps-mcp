@@ -6,17 +6,38 @@ from polarsteps_api import PolarstepsClient
 from polarsteps_api.models import Trip, User
 from pydantic import BaseModel
 from rapidfuzz import fuzz, process
+from rapidfuzz import utils as fuzz_utils
 
 
-def single_text_content(input: str | list[Any] | dict[Any, Any] | BaseModel) -> list[TextContent]:
+class PolarstepsError(Exception):
+    """Polarsteps could not answer, as opposed to what we asked for not existing."""
+
+    def __init__(self, status_code: int):
+        match status_code:
+            case 0:
+                reason = "could not connect"
+            case 401 | 403:
+                reason = "access denied, POLARSTEPS_REMEMBER_TOKEN may have expired"
+            case 429:
+                reason = "rate limited, try again in a few minutes"
+            case _ if status_code < 400:
+                reason = "unexpected response format, its API may have changed"
+            case _:
+                reason = "request failed"
+        super().__init__(f"Polarsteps error (HTTP {status_code}): {reason}")
+
+
+def single_text_content(
+    input: str | list[Any] | dict[Any, Any] | BaseModel,
+) -> list[TextContent]:
     match input:
         case BaseModel():
             text = input.model_dump_json(exclude_none=True)
         case dict():
             filtered_input = {k: v for k, v in input.items() if v is not None}
-            text = json.dumps(filtered_input)
+            text = json.dumps(filtered_input, ensure_ascii=False)
         case list():
-            text = json.dumps(input)
+            text = json.dumps(input, ensure_ascii=False)
         case _:
             text = str(input)
     return [TextContent(type="text", text=text)]
@@ -28,7 +49,7 @@ def fuzzy_search_items(
     field_name: str = "name",
     threshold: int = 60,
     limit: Optional[int] = None,
-) -> List[Tuple[Any, int]]:
+) -> List[Tuple[Any, float]]:
     """
     Fuzzy search items by a specific field.
 
@@ -57,21 +78,22 @@ def fuzzy_search_items(
 
     # Perform fuzzy matching
     matches = process.extract(
-        query, field_values, scorer=fuzz.partial_ratio, limit=limit
+        query,
+        field_values,
+        scorer=fuzz.partial_ratio,
+        processor=fuzz_utils.default_process,  # ignore case & punctuation
+        score_cutoff=threshold,
+        limit=limit,
     )
 
-    # Filter by threshold and return with original items
-    results = []
-    for _match_text, score, index in matches:
-        if score >= threshold:
-            results.append((items[index], score))
-
-    return results
+    return [(items[index], score) for _match_text, score, index in matches]
 
 
 def _get_user(polarsteps_client: PolarstepsClient, username: str) -> User:
     api_response = polarsteps_client.get_user_by_username(username)
-    if api_response.is_error or api_response.user is None:
+    if api_response.user is None:
+        if api_response.status_code != 404:
+            raise PolarstepsError(api_response.status_code)
         return User(
             id=-1, uuid="00000000-0000-4000-8000-000000000000", username="unknown"
         )
@@ -80,6 +102,8 @@ def _get_user(polarsteps_client: PolarstepsClient, username: str) -> User:
 
 def _get_trip(polarsteps_client: PolarstepsClient, trip_id: int) -> Trip:
     api_response = polarsteps_client.get_trip(str(trip_id))
-    if api_response.is_error or api_response.trip is None:
+    if api_response.trip is None:
+        if api_response.status_code != 404:
+            raise PolarstepsError(api_response.status_code)
         return Trip(id=-1, uuid="00000000-0000-4000-8000-000000000000")
     return api_response.trip

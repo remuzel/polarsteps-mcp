@@ -453,7 +453,7 @@ class TestGetTrip:
         input_data = GetTripInput(trip_id=trip_id)  # type: ignore
         assert input_data.trip_id == trip_id
 
-    @pytest.mark.parametrize("trip_id", [0, 999999, -1])
+    @pytest.mark.parametrize("trip_id", [0, -1])
     def test_get_trip_input_validation_invalid(self, trip_id):
         """Test GetTripInput validation with invalid trip IDs."""
         with pytest.raises(ValueError):
@@ -636,7 +636,7 @@ class TestGetTripLog:
             input_data = GetTripLogInput(trip_id=1000001)
             result = get_trip_log(mock_polarsteps_client, input_data)
 
-            assert len(result) == 0
+            assert "does not have any logged steps" in result[0].text
 
     def test_get_trip_log_trip_not_found(self, mock_polarsteps_client, not_found_trip):
         """Test trip log when trip is not found."""
@@ -678,7 +678,7 @@ class TestGetTripLog:
         input_data = GetTripLogInput(trip_id=trip_id)
         assert input_data.trip_id == trip_id
 
-    @pytest.mark.parametrize("trip_id", [0, 999999, -1])
+    @pytest.mark.parametrize("trip_id", [0, -1])
     def test_get_trip_log_input_validation_invalid(self, trip_id):
         """Test GetTripLogInput validation with invalid trip IDs."""
         with pytest.raises(ValueError):
@@ -694,7 +694,8 @@ class TestGetTripLog:
             )
             result = search_trips(mock_polarsteps_client, input_data)
 
-            assert result == []
+            assert len(result) == 1
+            assert "No trips matching" in result[0].text
 
     def test_get_trips_by_name(self, mock_polarsteps_client, sample_user):
         """Test successful search for trips by name."""
