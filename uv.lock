@@ -952,7 +952,7 @@ wheels = [
 [[package]]
 name = "polarsteps-api"
 version = "0.1.0"
-source = { git = "https://github.com/remuzel/polarsteps-api#42ffd2e92efcbf3f41894f980c92c438ed039b37" }
+source = { git = "https://github.com/remuzel/polarsteps-api#97f4a2ccb462e9cad8ea05d39e423ec9f7d5d39d" }
 dependencies = [
     { name = "cachetools", version = "7.3.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "cachetools", version = "8.0.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
